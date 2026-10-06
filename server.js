@@ -1,20 +1,49 @@
 const http = require("http");
+const fs = require("fs/promises");
+const path = require("path");
 // req - request and res - response
-const server = http.createServer((req, res) => 
+const server = http.createServer(async (req, res) => 
 {
     // console.log(req.method,req.url)
     // res.end("hi")
 
-    if(req.url == "/home"){
-        res.end("This is home page");
+    // simple format 
+    // if(req.url == "/home"){
+    //     res.end("This is home page");
+    // } else if(req.url == "/contact"){
+    //     res.end("This is contact page");
+    // } else if(req.url == "/about"){
+    //     res.end("This is about page");
+    // } else {
+    //     res.statusCode = 404;
+    //     res.end("Page not found");
+    // }
+
+    let filepath;
+    if(req.url == "/" || req.url == "/home"){
+        filepath = path.join(__dirname,"Pages","home.html");
     } else if(req.url == "/contact"){
-        res.end("This is contact page");
+        filepath = path.join(__dirname,"Pages","contact.html");
     } else if(req.url == "/about"){
-        res.end("This is about page");
+        filepath = path.join(__dirname,"Pages","about.html");
     } else {
         res.statusCode = 404;
         res.end("Page not found");
     }
+
+    try{
+        const data = await fs.readFile(filepath);
+        res.end(data);
+    } catch(error){
+        if(error == ENOENT){
+            res.statusCode ==404;
+            res.end("Page not found");
+        } else {
+            res.statusCode=500;
+            res.end("Server error");
+        }
+    }
+
 });
 
 server.listen(3000, () => {
