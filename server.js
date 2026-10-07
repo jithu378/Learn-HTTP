@@ -26,6 +26,8 @@ const server = http.createServer(async (req, res) =>
         filepath = path.join(__dirname,"Pages","contact.html");
     } else if(req.url == "/about"){
         filepath = path.join(__dirname,"Pages","about.html");
+    } else if(req.url == "/css/style.css"){
+        filepath = path.join(__dirname,"public",req.url)
     } else {
         res.statusCode = 404;
         res.end("Page not found");
@@ -33,8 +35,14 @@ const server = http.createServer(async (req, res) =>
 
     try{
         const data = await fs.readFile(filepath);
-        res.writeHead(200,{"Content-Type":"type/html"});
-        res.end(data);
+        let extension = path.extname(filepath);
+        if(extension == ".css"){
+            res.writeHead(200, {"Content-Type":"text/css"});
+
+        } else {
+            res.writeHead(200, {"Content-Type":"text/html"});
+            res.end(data);
+        }
     } catch(error){
         if(error.code == "ENOENT"){
             res.statusCode = 404;
