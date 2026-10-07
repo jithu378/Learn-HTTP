@@ -33,13 +33,14 @@ const server = http.createServer(async (req, res) =>
 
     try{
         const data = await fs.readFile(filepath);
+        res.writeHead(200,{"Content-Type":"type/html"});
         res.end(data);
     } catch(error){
-        if(error == ENOENT){
-            res.statusCode ==404;
+        if(error.code == "ENOENT"){
+            res.statusCode = 404;
             res.end("Page not found");
         } else {
-            res.statusCode=500;
+            res.statusCode = 500;
             res.end("Server error");
         }
     }
