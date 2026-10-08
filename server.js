@@ -38,6 +38,7 @@ const server = http.createServer(async (req, res) =>
         let extension = path.extname(filepath);
         if(extension == ".css"){
             res.writeHead(200, {"Content-Type":"text/css"});
+            res.end(data);
 
         } else {
             res.writeHead(200, {"Content-Type":"text/html"});
