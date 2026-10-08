@@ -20,6 +20,19 @@ const server = http.createServer(async (req, res) =>
     // }
 
     let filepath;
+    let content_type;
+    let ext_obj = {
+        ".html": "text/html",
+        ".css": "text/css",
+        ".js": "text/javascript",
+        ".jpg": "image/jpeg",
+        ".jpeg": "image/jpeg",
+        ".png": "image/png",
+        ".gif": "image/gif",
+        ".svg": "image/svg+xml",
+        ".json": "application/json"
+    };
+
     if(req.url == "/" || req.url == "/home"){
         filepath = path.join(__dirname,"Pages","home.html");
     } else if(req.url == "/contact"){
@@ -27,7 +40,7 @@ const server = http.createServer(async (req, res) =>
     } else if(req.url == "/about"){
         filepath = path.join(__dirname,"Pages","about.html");
     } else if(req.url == "/css/style.css"){
-        filepath = path.join(__dirname,"public",req.url)
+        filepath = path.join(__dirname,"public",req.url);
     } else {
         res.statusCode = 404;
         res.end("Page not found");
@@ -36,14 +49,17 @@ const server = http.createServer(async (req, res) =>
     try{
         const data = await fs.readFile(filepath);
         let extension = path.extname(filepath);
-        if(extension == ".css"){
-            res.writeHead(200, {"Content-Type":"text/css"});
-            res.end(data);
+        content_type = ext_obj[extension];
+        res.writeHead(200,{"content_type": content_type})
+        res.end(data);
+        // if(extension == ".css"){
+        //     res.writeHead(200, {"Content-Type":"text/css"});
+        //     res.end(data);
 
-        } else {
-            res.writeHead(200, {"Content-Type":"text/html"});
-            res.end(data);
-        }
+        // } else {
+        //     res.writeHead(200, {"Content-Type":"text/html"});
+        //     res.end(data);
+        // }
     } catch(error){
         if(error.code == "ENOENT"){
             res.statusCode = 404;
